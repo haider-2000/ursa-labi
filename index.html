@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5fc">
+  <link rel="icon" type="image/jpeg" href="/assets/labi-logo.jpeg">
+  <title>Ursa - Labi:b</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Tahoma, Arial, sans-serif;
+      --purple: #80519a;
+      --purple-dark: #71448b;
+      --purple-pale: #eee8f5;
+      --line: #e0d9ed;
+      --text: #4d3d59;
+      --muted: #877b91;
+      --paper: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: linear-gradient(135deg, #fbfaff 0%, #f1eef9 100%); }
+    button, textarea, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(1080px, 100%); height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; padding: 0 22px; }
+    header { height: 86px; flex: 0 0 86px; display: flex; direction: ltr; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+    .brand { margin: 0; color: var(--purple); font-size: clamp(22px, 3vw, 31px); font-weight: 700; letter-spacing: .2px; }
+    .brand-logo { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 14px; background: #1b2d4a; }
+    .settings-button { border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--purple); padding: 12px 19px; min-height: 52px; }
+    .settings-button:hover, .settings-button:focus-visible { border-color: var(--purple); outline: none; }
+    .scope { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 4px 0; color: var(--muted); font-size: 13px; }
+    .scope span { border: 1px solid var(--line); border-radius: 20px; padding: 5px 11px; background: #ffffffb8; }
+    .chat { flex: 1; min-height: 0; overflow-y: auto; padding: 30px 22px 24px; display: flex; flex-direction: column; gap: 17px; scroll-behavior: smooth; }
+    .bubble-row { width: 100%; display: flex; }
+    .bubble-row.user { justify-content: flex-start; }
+    .bubble-row.assistant { justify-content: flex-end; }
+    .bubble { max-width: min(76%, 720px); padding: 13px 17px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 18px; }
+    .bubble.user { background: var(--purple); color: white; border-bottom-right-radius: 5px; }
+    .bubble.assistant { background: var(--paper); color: var(--text); border: 1px solid var(--line); border-bottom-left-radius: 5px; box-shadow: 0 3px 12px #4d3d5908; }
+    .bubble.assistant .answer-title { margin: 0 0 7px; font-size: 1.03em; color: var(--purple-dark); }
+    .bubble.assistant .answer-list { display: block; padding-right: 19px; margin: 3px 0; }
+    .bubble.assistant .answer-step { display: block; margin: 2px 0; }
+    .bubble.error { color: #c43f35; }
+    .typing { color: var(--muted); font-size: 13px; padding: 0 4px; }
+    footer { flex: 0 0 auto; min-height: 88px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 12px 0 16px; }
+    .composer { flex: 1; min-width: 0; display: flex; direction: ltr; align-items: stretch; gap: 12px; }
+    textarea { flex: 1; min-width: 0; resize: none; direction: rtl; text-align: right; height: 61px; max-height: 140px; border: 1px solid var(--line); border-radius: 15px; padding: 15px 17px; background: white; color: var(--text); outline: none; }
+    textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #80519a18; }
+    .send { min-width: 100px; border: 0; border-radius: 14px; background: var(--purple); color: #fff; padding: 0 22px; font-weight: 700; }
+    .send:hover { background: var(--purple-dark); }
+    .send:disabled { opacity: .6; cursor: wait; }
+    .hint { min-height: 19px; color: var(--muted); font-size: 12px; padding: 0 4px 7px; }
+    .settings-panel { position: fixed; z-index: 10; inset: auto auto 91px max(calc((100vw - 1080px) / 2 + 22px), 22px); width: min(370px, calc(100vw - 36px)); background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 60px #35234225; padding: 20px; }
+    .settings-panel[hidden] { display: none; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .panel-head h2 { margin: 0; color: var(--purple-dark); font-size: 18px; }
+    .close { border: 0; background: transparent; color: var(--muted); font-size: 24px; line-height: 1; }
+    .field { display: grid; gap: 7px; margin: 12px 0; color: var(--purple-dark); font-size: 14px; }
+    .field select, .field input { width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--text); padding: 0 12px; outline: none; }
+    .field select:focus, .field input:focus { border-color: var(--purple); }
+    .model-name { direction: ltr; text-align: left; color: #5c76ba !important; }
+    .save-settings { width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--purple); color: white; margin-top: 9px; }
+    .settings-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .overlay { position: fixed; z-index: 9; inset: 0; background: #241b3024; }
+    .overlay[hidden] { display: none; }
+    @media (max-width: 640px) {
+      .app { padding: 0 12px; }
+      header { height: 72px; flex-basis: 72px; }
+      .settings-button { min-height: 44px; padding: 9px 14px; }
+      .chat { padding: 20px 4px; gap: 13px; }
+      .bubble { max-width: 90%; padding: 11px 13px; }
+      footer { min-height: 78px; padding: 10px 0; }
+      .composer { gap: 8px; }
+      textarea { height: 54px; padding: 13px; }
+      .send { min-width: 76px; padding: 0 12px; }
+      .settings-panel { inset: auto 12px 82px auto; width: calc(100vw - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1 class="brand">Ursa - Labi:b</h1>
+      <img class="brand-logo" src="/assets/labi-logo.jpeg" alt="شعار Ursa - Labi:b">
+    </header>
+    <div class="scope" id="scope" aria-live="polite"><span>حدد الصف والمادة من الإعدادات</span></div>
+    <main class="chat" id="chat" aria-live="polite" aria-label="المحادثة"></main>
+    <div class="hint" id="hint">اختار صفك ومادتك حتى تكون الإجابة من كتابك.</div>
+    <footer>
+      <form class="composer" id="form">
+        <button class="settings-button" id="openSettings" type="button">الإعدادات</button>
+        <button class="send" id="send" type="submit">إرسال</button>
+        <textarea id="prompt" placeholder="اكتب سؤالك…" aria-label="اكتب سؤالك" required></textarea>
+      </form>
+    </footer>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <section class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="panel-head"><h2 id="settingsTitle">إعدادات الدراسة</h2><button class="close" id="closeSettings" type="button" aria-label="إغلاق">×</button></div>
+    <label class="field">عنوان الخادم
+      <input id="serverUrl" type="url" class="model-name" placeholder="https://...trycloudflare.com">
+    </label>
+    <label class="field">اسم النموذج
+      <input class="model-name" value="curriculum" readonly>
+    </label>
+    <label class="field">الصف
+      <select id="grade"><option value="">اختار الصف</option></select>
+    </label>
+    <label class="field">المادة
+      <select id="subject" disabled><option value="">اختار المادة</option></select>
+    </label>
+    <button class="save-settings" id="saveSettings" type="button">حفظ الإعدادات</button>
+    <p class="settings-note">نتحقق من الصف والمادة ضمن الكتب المفهرسة قبل إرسال السؤال للنموذج.</p>
+  </section>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const chat = $('#chat');
+    const form = $('#form');
+    const promptBox = $('#prompt');
+    const send = $('#send');
+    const hint = $('#hint');
+    const gradeSelect = $('#grade');
+    const subjectSelect = $('#subject');
+    const panel = $('#settingsPanel');
+    const overlay = $('#overlay');
+    const LOCAL_BASE = 'http://127.0.0.1:1235';
+    const defaultBase = location.protocol.startsWith('http') ? location.origin : LOCAL_BASE;
+    const state = {
+      base: (localStorage.getItem('ursa.server') || defaultBase).replace(/\/+$/, ''),
+      grade: localStorage.getItem('ursa.grade') || '',
+      subject: localStorage.getItem('ursa.subject') || '',
+      pairs: [],
+      messages: []
+    };
+
+    function safeHtml(text) {
+      return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+    }
+
+    function formatted(text) {
+      const shaped = String(text)
+        .replace(/\s+(?=\d+[.)-]\s+)/g, '\n')
+        .replace(/\s+(?=[-*•]\s+)/g, '\n')
+        .replace(/\s+(?=(?:أولاً|ثانياً|ثالثاً|ملاحظة|الخطوات|الأسباب|النتائج):)/g, '\n');
+      const escaped = safeHtml(shaped).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return escaped.split('\n').map((line, index) => {
+        if (/^\s*#{1,3}\s+/.test(line)) return `<div class="answer-title">${line.replace(/^\s*#{1,3}\s+/, '')}</div>`;
+        if (/^\s*[-*]\s+/.test(line)) return `<span class="answer-list">• ${line.replace(/^\s*[-*]\s+/, '')}</span>`;
+        if (/^\s*\d+[.)]\s+/.test(line)) return `<span class="answer-step">${line}</span>`;
+        const heading = index === 0 ? line.match(/^([^:：]{2,55})[:：]\s*(.*)$/) : null;
+        if (heading) return `<div class="answer-title">${heading[1]}</div><div>${heading[2] || '&nbsp;'}</div>`;
+        return line || '&nbsp;';
+      }).join('<br>');
+    }
+
+    function addBubble(role, text, { error = false } = {}) {
+      const row = document.createElement('div');
+      row.className = `bubble-row ${role}`;
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${role}${error ? ' error' : ''}`;
+      if (role === 'assistant') bubble.innerHTML = formatted(text);
+      else bubble.textContent = text;
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+      return bubble;
+    }
+
+    function updateScope() {
+      const scope = $('#scope');
+      scope.replaceChildren();
+      if (state.grade && state.subject) {
+        for (const value of [state.grade, state.subject]) {
+          const chip = document.createElement('span');
+          chip.textContent = value;
+          scope.appendChild(chip);
+        }
+        hint.textContent = 'الإجابة راح تعتمد على كتاب الصف والمادة المحددين.';
+      } else {
+        const chip = document.createElement('span');
+        chip.textContent = 'حدد الصف والمادة من الإعدادات';
+        scope.appendChild(chip);
+        hint.textContent = 'اختار صفك ومادتك حتى تكون الإجابة من كتابك.';
+      }
+    }
+
+    function populateSubjects() {
+      const available = state.pairs.filter((pair) => pair.grade === gradeSelect.value);
+      subjectSelect.replaceChildren(new Option('اختار المادة', ''));
+      for (const subject of [...new Set(available.map((pair) => pair.subject))]) {
+        subjectSelect.add(new Option(subject, subject));
+      }
+      subjectSelect.disabled = !gradeSelect.value;
+      if (available.some((pair) => pair.subject === state.subject)) subjectSelect.value = state.subject;
+    }
+
+    async function probe(base) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        const response = await fetch(`${base}/health`, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        return response.ok;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    async function resolveBase() {
+      const stored = localStorage.getItem('ursa.server');
+      const candidates = [];
+      if (stored) candidates.push(stored);
+      if (location.protocol.startsWith('http')) candidates.push(location.origin);
+      candidates.push(LOCAL_BASE);
+      const unique = [...new Set(candidates.map((value) => value.replace(/\/+$/, '')))];
+      for (const base of unique) {
+        if (await probe(base)) return base;
+      }
+      return state.base || LOCAL_BASE;
+    }
+
+    async function loadOptions() {
+      const base = ($('#serverUrl').value || state.base || defaultBase).replace(/\/+$/, '');
+      try {
+        const response = await fetch(`${base}/v1/curriculum/options`);
+        if (!response.ok) throw new Error('تعذر تحميل قائمة الصفوف والمواد.');
+        const data = await response.json();
+        state.pairs = data.pairs || [];
+        gradeSelect.replaceChildren(new Option('اختار الصف', ''));
+        for (const grade of data.grades || []) gradeSelect.add(new Option(grade, grade));
+        gradeSelect.value = state.grade;
+        populateSubjects();
+      } catch (error) {
+        hint.textContent = error.message || 'تعذر الاتصال بالخادم.';
+      }
+    }
+
+    function openSettings() {
+      $('#serverUrl').value = state.base;
+      panel.hidden = false;
+      overlay.hidden = false;
+      loadOptions();
+    }
+
+    function closeSettings() {
+      panel.hidden = true;
+      overlay.hidden = true;
+    }
+
+    $('#openSettings').addEventListener('click', openSettings);
+    $('#closeSettings').addEventListener('click', closeSettings);
+    overlay.addEventListener('click', closeSettings);
+    $('#serverUrl').addEventListener('change', loadOptions);
+    gradeSelect.addEventListener('change', () => { state.subject = ''; populateSubjects(); });
+    $('#saveSettings').addEventListener('click', () => {
+      const pairExists = state.pairs.some((pair) => pair.grade === gradeSelect.value && pair.subject === subjectSelect.value);
+      if (!pairExists) {
+        hint.textContent = 'اختار صفاً ومادة متوفرين بالقائمة حتى أتحقق من الكتاب.';
+        return;
+      }
+      state.base = ($('#serverUrl').value || defaultBase).replace(/\/+$/, '');
+      state.grade = gradeSelect.value;
+      state.subject = subjectSelect.value;
+      localStorage.setItem('ursa.server', state.base);
+      localStorage.setItem('ursa.grade', state.grade);
+      localStorage.setItem('ursa.subject', state.subject);
+      updateScope();
+      closeSettings();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const question = promptBox.value.trim();
+      if (!question || send.disabled) return;
+      addBubble('user', question);
+      state.messages.push({ role: 'user', content: question });
+      promptBox.value = '';
+      send.disabled = true;
+      const thinking = document.createElement('div');
+      thinking.className = 'typing';
+      thinking.textContent = 'دا أتحقق من الكتاب وأحضّر الجواب…';
+      chat.appendChild(thinking);
+      chat.scrollTop = chat.scrollHeight;
+      try {
+        const response = await fetch(`${state.base}/v1/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'curriculum',
+            grade: state.grade,
+            subject: state.subject,
+            messages: state.messages.slice(-8),
+            temperature: 0.25,
+            max_tokens: 400,
+            reasoning_effort: 'none',
+            stream: false
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
+        const answer = data.choices?.[0]?.message?.content || 'ما وصلني جواب. حاول مرة ثانية.';
+        addBubble('assistant', answer);
+        state.messages.push({ role: 'assistant', content: answer });
+      } catch (error) {
+        const message = error && error.message && !/fetch|Failed|NetworkError|Load failed/i.test(error.message)
+          ? error.message
+          : `تعذّر الاتصال بالخادم المحلي (${state.base}). شغّل start_web.bat ثم أعد المحاولة.`;
+        addBubble('assistant', message, { error: true });
+      } finally {
+        thinking.remove();
+        send.disabled = false;
+        promptBox.focus();
+      }
+    });
+
+    addBubble('assistant', 'هلا بيك! اختار صفك ومادتك من الإعدادات، وبعدها اكتب سؤالك. أتحقق من الكتاب قبل ما أجاوب.');
+    updateScope();
+    $('#serverUrl').value = state.base;
+    (async () => {
+      state.base = await resolveBase();
+      $('#serverUrl').value = state.base;
+      localStorage.setItem('ursa.server', state.base);
+      await loadOptions();
+    })();
+  </script>
+</body>
+</html>
